@@ -1,0 +1,36 @@
+using UnityEngine;
+using System.Collections;
+
+public class CameraController : MonoBehaviour
+{
+    private bool isRotating = false; // Process the new command if it is already spinning
+    public void RotateMap()
+    {
+        // Process the new command if it is already spinning
+        if (isRotating) return;
+
+        // Determine target angle (Current Y angle + 90 degrees)
+        float targetY = transform.eulerAngles.y + 90f;
+        StartCoroutine(RotateSmoothly(targetY));
+    }
+
+    IEnumerator RotateSmoothly(float targetY)
+    {
+        isRotating = true;
+        float duration = 0.5f; // Rotate Speed (sec)
+        float elapsed = 0f;
+        Quaternion startRotation = transform.rotation;
+        Quaternion endRotation = Quaternion.Euler(0, targetY, 0);
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            // Rotate with a smooth transition (Lerp)
+            transform.rotation = Quaternion.Lerp(startRotation, endRotation, elapsed / duration);
+            yield return null;
+        }
+
+        transform.rotation = endRotation;
+        isRotating = false;
+    }
+}
